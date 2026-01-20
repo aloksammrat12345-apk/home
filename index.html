@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick SMM Panel</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        
+        h1 { color: #333; margin-bottom: 5px; }
+        .subtitle { color: #666; font-size: 14px; margin-bottom: 20px; }
+        
+        select, input, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        button { background: #007bff; color: white; font-weight: bold; cursor: pointer; border: none; transition: 0.3s; }
+        button:hover { background: #0056b3; }
+        
+        #msg { margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>⚡ Quick SMM Panel</h1>
+        <p class="subtitle">Best Services, Cheapest Rates</p>
+
+        <select id="service">
+            <option value="" disabled selected>Select Service</option>
+            </select>
+
+        <input type="text" id="link" placeholder="Link (e.g. Instagram Post URL)">
+        <input type="number" id="qty" placeholder="Quantity (e.g. 1000)">
+        
+        <button onclick="order()">Place Order</button>
+        <div id="msg"></div>
+    </div>
+
+    <script>
+        // Services Load Karo
+        fetch('/api/services')
+            .then(res => res.json())
+            .then(data => {
+                const select = document.getElementById('service');
+                data.forEach(s => {
+                    select.innerHTML += `<option value="${s.id}">${s.name} - $${s.price}/k</option>`;
+                });
+            });
+
+        // Order Function
+        async function order() {
+            const serviceVal = document.getElementById('service').value;
+            const linkVal = document.getElementById('link').value;
+            const qtyVal = document.getElementById('qty').value;
+
+            if(!serviceVal || !linkVal || !qtyVal) {
+                alert("Please fill all details!");
+                return;
+            }
+
+            const data = { serviceId: serviceVal, link: linkVal, quantity: qtyVal };
+            
+            const res = await fetch('/api/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            
+            const msgDiv = document.getElementById('msg');
+            if(result.status === 'success') {
+                msgDiv.innerHTML = `✅ Success! Order ID: ${result.order.id}`;
+                msgDiv.style.color = 'green';
+            } else {
+                msgDiv.innerHTML = `❌ Error: ${result.message}`;
+                msgDiv.style.color = 'red';
+            }
+        }
+    </script>
+</body>
+</html>
